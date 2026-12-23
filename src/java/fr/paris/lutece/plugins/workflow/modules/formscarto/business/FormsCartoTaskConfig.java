@@ -31,6 +31,7 @@
  *
  * License 1.0
  */
+
 package fr.paris.lutece.plugins.workflow.modules.formscarto.business;
 
 import java.util.ArrayList;
@@ -39,120 +40,59 @@ import java.util.List;
 import fr.paris.lutece.plugins.forms.business.Form;
 import fr.paris.lutece.plugins.forms.business.Question;
 import fr.paris.lutece.plugins.forms.business.Step;
-import fr.paris.lutece.plugins.workflow.modules.forms.business.EditFormResponseConfigValue;
 import fr.paris.lutece.plugins.workflowcore.business.config.TaskConfig;
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Named;
 
 /**
- * Business class FormsCartoTaskConfig
- * Contains all configurations task.
- */ 
+ * Configuration of the task that assigns a form response to a unit from its position on the map
+ */
+@Dependent
+@Named( "workflow-formscarto.formsCartoTaskConfig" )
 public class FormsCartoTaskConfig extends TaskConfig
 {
-    // Variables declaration
-    private String _strFieldCarto;
-    private int _nIdConfig = -1;
-    private boolean _bMultiform = false;
-    private List<EditFormResponseConfigValue> _listConfigValues = new ArrayList<>( );
-    private List<EditFormsCartoUnitTree> _listEditFormsCartoUnitTree = new ArrayList<>();
-    
-    //private int _nIdConfigValue;
-    //private int _nIdConfig;
+    private List<EditFormsCartoUnitTree> _listEditFormsCartoUnitTree = new ArrayList<>( );
     private Form _form;
     private Step _step;
     private Question _questionListValueClosed;
     private Question _questionListLayerCarto;
     private Question _questionUnitTree;
-    //private String _strResponse;
-    //private String _strCode;
-    
+
     /**
-     * Returns the FieldCarto
-     * @return The FieldCarto
+     * @return the assignments: value of the list, layer of the map, unit
      */
-    public String getFieldCarto( )
+    public List<EditFormsCartoUnitTree> getListEditFormsCartoUnitTree( )
     {
-        return _strFieldCarto;
+        return _listEditFormsCartoUnitTree;
     }
 
     /**
-     * Sets the FieldCarto
-     * @param strFieldCarto The FieldCarto
-     */ 
-    public void setFieldCarto( String strFieldCarto )
-    {
-        _strFieldCarto = strFieldCarto;
-    }   
-    
-    /**
-     * @return the nIdConfig
+     * @param listEditFormsCartoUnitTree
+     *            the assignments to set
      */
-    public int getIdConfig( )
+    public void setListEditFormsCartoUnitTree( List<EditFormsCartoUnitTree> listEditFormsCartoUnitTree )
     {
-        return _nIdConfig;
+        _listEditFormsCartoUnitTree = listEditFormsCartoUnitTree;
     }
 
     /**
-     * @param nIdConfig
-     *            the nIdConfig to set
+     * @return the form
      */
-    public void setIdConfig( int nIdConfig )
+    public Form getForm( )
     {
-        _nIdConfig = nIdConfig;
+        return _form;
     }
 
     /**
-     * @return the listConfigValues
+     * @param form
+     *            the form to set
      */
-    public List<EditFormResponseConfigValue> getListConfigValues( )
+    public void setForm( Form form )
     {
-        return new ArrayList<>( _listConfigValues );
+        _form = form;
     }
 
     /**
-     * @param listConfigValues
-     *            the listConfigValues to set
-     */
-    public void setListConfigValues( List<EditFormResponseConfigValue> listConfigValues )
-    {
-        this._listConfigValues = new ArrayList<>( listConfigValues );
-    }
-
-    public void addConfigValue( EditFormResponseConfigValue configValue )
-    {
-        this._listConfigValues.add( configValue );
-    }
-
-    /**
-     * @return the multiform
-     */
-    public boolean isMultiform( )
-    {
-        return _bMultiform;
-    }
-
-    /**
-     * @param multiform
-     *            the multiform to set
-     */
-    public void setMultiform( boolean multiform )
-    {
-        this._bMultiform = multiform;
-    }
-
-	public List<EditFormsCartoUnitTree> getListEditFormsCartoUnitTree() {
-		return _listEditFormsCartoUnitTree;
-	}
-
-	public void setListEditFormsCartoUnitTree(List<EditFormsCartoUnitTree> _listEditFormsCartoUnitTree) {
-		this._listEditFormsCartoUnitTree = _listEditFormsCartoUnitTree;
-	}
-	
-	public void addEditFormsCartoUnitTree( EditFormsCartoUnitTree configValue )
-    {
-        this._listEditFormsCartoUnitTree.add( configValue );
-    }
-	
-	/**
      * @return the step
      */
     public Step getStep( )
@@ -170,7 +110,7 @@ public class FormsCartoTaskConfig extends TaskConfig
     }
 
     /**
-     * @return the question
+     * @return the question whose answer is a value of a closed list
      */
     public Question getQuestionListValueClosed( )
     {
@@ -185,9 +125,9 @@ public class FormsCartoTaskConfig extends TaskConfig
     {
         _questionListValueClosed = question;
     }
-    
+
     /**
-     * @return the question
+     * @return the cartography question
      */
     public Question getQuestionListLayerCarto( )
     {
@@ -200,26 +140,23 @@ public class FormsCartoTaskConfig extends TaskConfig
      */
     public void setQuestionListLayerCarto( Question question )
     {
-    	_questionListLayerCarto = question;
+        _questionListLayerCarto = question;
     }
-    
-    public Question getQuestionUnitTree() {
-		return _questionUnitTree;
-	}
 
-	public void setQuestionUnitTree(Question _questionUnitTree) {
-		this._questionUnitTree = _questionUnitTree;
-	}
-
-    public Form getForm( )
+    /**
+     * @return the question that receives the unit
+     */
+    public Question getQuestionUnitTree( )
     {
-        return _form;
+        return _questionUnitTree;
     }
 
-    public void setForm( Form form )
+    /**
+     * @param question
+     *            the question to set
+     */
+    public void setQuestionUnitTree( Question question )
     {
-        _form = form;
+        _questionUnitTree = question;
     }
-
-	
 }

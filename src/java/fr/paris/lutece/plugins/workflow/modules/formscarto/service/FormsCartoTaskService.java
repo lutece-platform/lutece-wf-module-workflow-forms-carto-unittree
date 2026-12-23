@@ -31,160 +31,53 @@
  *
  * License 1.0
  */
- 
+
 package fr.paris.lutece.plugins.workflow.modules.formscarto.service;
 
-import java.util.List;
-
-import javax.inject.Inject;
-
-import fr.paris.lutece.plugins.forms.business.FormQuestionResponse;
-import fr.paris.lutece.plugins.forms.business.FormResponse;
-import fr.paris.lutece.plugins.forms.business.FormResponseStep;
-import fr.paris.lutece.plugins.forms.business.FormResponseStepHome;
-import fr.paris.lutece.plugins.forms.business.Question;
-import fr.paris.lutece.plugins.forms.business.StepHome;
-import fr.paris.lutece.plugins.forms.service.EntryServiceManager;
-import fr.paris.lutece.plugins.forms.service.FormService;
-import fr.paris.lutece.plugins.forms.util.FormsConstants;
-import fr.paris.lutece.plugins.forms.web.entrytype.IEntryDataService;
-import fr.paris.lutece.plugins.workflow.modules.forms.business.EditFormResponseConfigValue;
-import fr.paris.lutece.plugins.workflow.modules.forms.business.EditFormResponseConfigValueHome;
-import fr.paris.lutece.plugins.workflow.modules.formscarto.business.EditFormResponseConfigCarto;
-import fr.paris.lutece.plugins.workflow.modules.formscarto.business.EditFormResponseConfigValueCarto;
-import fr.paris.lutece.plugins.workflow.modules.formscarto.business.EditFormResponseConfigValueCartoHome;
-import fr.paris.lutece.plugins.workflow.modules.formscarto.business.EditFormsCartoUnitTree;
 import fr.paris.lutece.plugins.workflow.modules.formscarto.business.EditFormsCartoUnitTreeHome;
 import fr.paris.lutece.plugins.workflow.modules.formscarto.business.FormsCartoTaskConfig;
-import fr.paris.lutece.plugins.workflowcore.business.config.ITaskConfig;
+import fr.paris.lutece.plugins.workflowcore.business.config.ITaskConfigDAO;
 import fr.paris.lutece.plugins.workflowcore.service.config.TaskConfigService;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
 
 /**
- * This is the service class. The TaskConfigService class allows you to directly inherit the create, update, 
- * and delete functions that link to the DAO. Search functions such as findByPrimaryKey are also available through the TaskConfigService class.
- */ 
-public class FormsCartoTaskService extends TaskConfigService   
+ * Configuration service of the {@link FormsCartoTask}
+ */
+@ApplicationScoped
+@Named( FormsCartoTaskService.BEAN_NAME )
+public class FormsCartoTaskService extends TaskConfigService
 {
-	//TODO : Add service code
-	@Inject
-    private FormService _formService;
-	
-	@Override
-    public FormsCartoTaskConfig findByPrimaryKey( int nIdTask )
+    public static final String BEAN_NAME = "workflow-formscarto.formsCartoTaskService";
+
+    /**
+     * Constructor required by the CDI proxy
+     */
+    FormsCartoTaskService( )
     {
-        /*
-		EditFormResponseConfigCarto config = super.findByPrimaryKey( nIdTask );
-        if ( config != null )
-        {
-            config.setListConfigValues( EditFormResponseConfigValueCartoHome.findByConfig( config.getIdConfig( ) ) );
-        }
-        */
-		
-		FormsCartoTaskConfig config = super.findByPrimaryKey( nIdTask );
-		
-        return config;
+        super( );
     }
 
-    @Override
-    public void create( ITaskConfig config )
+    /**
+     * Constructor
+     *
+     * @param formsCartoTaskConfigDAO
+     *            the DAO of the configuration
+     */
+    @Inject
+    public FormsCartoTaskService( @Named( "workflow-formscarto.formsCartoTaskConfigDAO" ) ITaskConfigDAO<FormsCartoTaskConfig> formsCartoTaskConfigDAO )
     {
-        
-    	//EditFormResponseConfigCarto conf = (EditFormResponseConfigCarto) config;
-    	FormsCartoTaskConfig conf = (FormsCartoTaskConfig) config;
-        super.create( conf );
-        for ( EditFormsCartoUnitTree configValue : conf.getListEditFormsCartoUnitTree())
-        {
-            configValue.setIdConfig( conf.getIdConfig( ) );
-            //EditFormsCartoUnitTreeHome.create( configValue );
-        }
-        
-    	//FormsCartoTaskConfig conf = (FormsCartoTaskConfig) config;
-        //super.create( conf );
+        setTaskConfigDAO( (ITaskConfigDAO) formsCartoTaskConfigDAO );
     }
 
-    @Override
-    public void update( ITaskConfig config )
-    {
-        /*
-    	EditFormResponseConfigCarto conf = (EditFormResponseConfigCarto) config;
-        EditFormResponseConfigValueCartoHome.removeByConfig( conf.getIdConfig( ) );
-        super.update( config );
-
-        for ( EditFormResponseConfigValueCarto configValue : conf.getListConfigValues( ) )
-        {
-            configValue.setIdConfig( conf.getIdConfig( ) );
-            EditFormResponseConfigValueCartoHome.create( configValue );
-        }
-        */
-    	
-    	FormsCartoTaskConfig conf = (FormsCartoTaskConfig) config;
-        //EditFormResponseConfigValueCartoHome.removeByConfig( conf.getIdConfig( ) );
-        super.update( config );
-        /*
-        for ( EditFormsCartoUnitTree configValue : conf.getListEditFormsCartoUnitTree())
-        {
-            configValue.setIdConfig( conf.getIdConfig( ) );
-            if ( configValue.getFieldValueForms() != null )
-            	EditFormsCartoUnitTreeHome.create( configValue );
-        }
-        */
-    }
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void remove( int nIdTask )
     {
-        EditFormResponseConfigCarto config = super.findByPrimaryKey( nIdTask );
-        if ( config != null )
-        {
-            EditFormResponseConfigValueCartoHome.removeByConfig( config.getIdConfig( ) );
-        }
+        EditFormsCartoUnitTreeHome.removeByIdConfig( nIdTask );
         super.remove( nIdTask );
-    }
-    
-    public void saveResponses( FormResponse formResponse, List<FormQuestionResponse> listFormQuestionResponse )
-    {
-        for ( FormQuestionResponse formQuestionResponse : listFormQuestionResponse )
-        {
-            saveStep( formQuestionResponse );
-            saveResponses( formQuestionResponse );
-        }
-        FormService formService  = new FormService();
-        formService.fireFormResponseEventUpdate( formResponse );
-    }
-    
-    /**
-     * Saves the step associated to the specified form question response
-     * 
-     * @param formQuestionResponse
-     *            the form question response
-     */
-    private void saveStep( FormQuestionResponse formQuestionResponse )
-    {
-        List<FormResponseStep> listFormResponseStep = FormResponseStepHome.findStepsByFormResponse( formQuestionResponse.getIdFormResponse( ) );
-        boolean bFormResponseStepFound = listFormResponseStep.stream( )
-                .anyMatch( formResponseStep -> formResponseStep.getStep( ).getId( ) == formQuestionResponse.getIdStep( ) );
-
-        if ( !bFormResponseStepFound )
-        {
-            FormResponseStep formResponseStep = new FormResponseStep( );
-            formResponseStep.setFormResponseId( formQuestionResponse.getIdFormResponse( ) );
-            formResponseStep.setStep( StepHome.findByPrimaryKey( formQuestionResponse.getIdStep( ) ) );
-            formResponseStep.setOrder( FormsConstants.ORDER_NOT_SET );
-
-            FormResponseStepHome.create( formResponseStep );
-        }
-    }
-
-    /**
-     * Saves the question associated to the specified form question response
-     * 
-     * @param formQuestionResponse
-     *            the form question response
-     */
-    private void saveResponses( FormQuestionResponse formQuestionResponse )
-    {
-        Question question = formQuestionResponse.getQuestion( );
-        IEntryDataService dataService = EntryServiceManager.getInstance( ).getEntryDataService( question.getEntry( ).getEntryType( ) );
-        dataService.save( formQuestionResponse );
     }
 }

@@ -43,9 +43,14 @@ import fr.paris.lutece.util.sql.DAOUtil;
 import java.sql.Statement;
 import java.sql.Types;
 
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Named;
+
 /**
  * This class provides Data Access methods for FormsCartoTaskConfig objects
  */
+@ApplicationScoped
+@Named( "workflow-formscarto.formsCartoTaskConfigDAO" )
 public class FormsCartoTaskConfigDAO implements ITaskConfigDAO<FormsCartoTaskConfig>
 {
     // Constants
@@ -243,7 +248,6 @@ public class FormsCartoTaskConfigDAO implements ITaskConfigDAO<FormsCartoTaskCon
         	formsCartoTaskConfig.setQuestionUnitTree( QuestionHome.findByPrimaryKey( idQuestionListUnitTree ) );
         }
         
-        EditFormsCartoUnitTreeHome.getEditFormsCartoUnitTreesListByIdConfig( formsCartoTaskConfig.getIdTask() );
         formsCartoTaskConfig.setListEditFormsCartoUnitTree( EditFormsCartoUnitTreeHome.getEditFormsCartoUnitTreesListByIdConfig( formsCartoTaskConfig.getIdTask() ) );
     	
     	return formsCartoTaskConfig;

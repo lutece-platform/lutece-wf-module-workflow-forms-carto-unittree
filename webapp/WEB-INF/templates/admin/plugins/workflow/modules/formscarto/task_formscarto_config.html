@@ -1,7 +1,5 @@
-		<legend>#i18n{task.config.configFormLegend}</legend>
+		<legend>#i18n{module.workflow.formscarto.task.config.configFormLegend}</legend>
 		
-		<@messages errors=errors />
-
 		<@formGroup labelKey='#i18n{module.workflow.formscarto.task.config.labelFormSelect}' labelFor='form_select' class='align-items-center'>
 			<@inputGroup>
 				<@select name='form_select' items=lstForms default_value='${id_form!}' />
@@ -46,7 +44,7 @@
 			
 		<#if id_question_carto?? && id_question??>
 			<@formGroup>
-				   <@aButton title='#i18n{module.workflow.formscarto.task.config.btnNewConfiguration}' size='' params='data-toggle="modal" data-target="#importJsonModal"'  />
+				   <@aButton title='#i18n{module.workflow.formscarto.task.config.btnNewConfiguration}' size='' params='data-bs-toggle="modal" data-bs-target="#importJsonModal"'  />
 			</@formGroup>
 		
 			<hr>
@@ -66,17 +64,12 @@
 						</@columns>
 						<@columns md=2>
 							<@formGroup labelKey='#i18n{module.workflow.formscarto.task.config.labelSelectUnittreeRead}' labelFor='layer_select_unittree_read' class='align-items-center' rows=2>
-								<@inputGroup type='btn'>
+								<@inputGroup>
 								<@select id="layer_select_unittree_read" name="layer_select_unittree_read" items=list_unittree_carto default_value='${carto_forms_unit.fieldUnittree!}' disabled=true size='sm' />
-								<@aButton href='jsp/admin/plugins/workflow/ModifyTask.jsp?id_task=${config.idTask}&id_unit=${carto_forms_unit.id}' title='#i18n{task.config.btnDeleteConfiguration}' buttonIcon='trash' color='danger' size='sm' />
+								<@button type='submit' buttonIcon='trash' name='apply' value='delete_affectation_${carto_forms_unit.id?c}' color='danger' size='sm' title='#i18n{module.workflow.formscarto.task.config.btnDeleteConfiguration}' hideTitle=['all'] />
 								</@inputGroup>
 							</@formGroup>
 						</@columns>
-						<!--<@columns md=1>
-							<@formGroup rows=2>
-								<@aButton href='jsp/admin/plugins/workflow/ModifyTask.jsp?id_task=${config.idTask}&id_unit=${carto_forms_unit.id}' title='#i18n{task.config.btnDeleteConfiguration}' buttonIcon='trash' color='danger' size='sm' />
-							</@formGroup>
-							</@columns>-->
 					</@row>
 				</@div>
 				</#list>
@@ -102,7 +95,7 @@
 					<@select id="layer_select_unittree" name="layer_select_unittree" items=list_unittree_carto default_value='${id_unittree!}' />
 				</@formGroup>
 				<@formGroup>
-					<@button type='submit' buttonIcon='check' name='apply' value='select_affectation' title='#i18n{task.config.modalAddConfigurationBtn}' />
+					<@button type='submit' buttonIcon='check' name='apply' value='select_affectation' title='#i18n{module.workflow.formscarto.task.config.modalAddConfigurationBtn}' />
 				</@formGroup>
 			</@modalBody>
 		</@modal>

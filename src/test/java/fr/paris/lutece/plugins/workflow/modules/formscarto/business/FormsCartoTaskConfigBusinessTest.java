@@ -34,18 +34,71 @@
 
 package fr.paris.lutece.plugins.workflow.modules.formscarto.business;
 
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import fr.paris.lutece.plugins.workflow.modules.formscarto.service.FormsCartoTaskService;
+import fr.paris.lutece.plugins.workflowcore.service.config.ITaskConfigService;
 import fr.paris.lutece.test.LuteceTestCase;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
 
 /**
- * This is the business class test for the object FormsCartoTaskConfig
+ * Storage of the configuration of the task and of its assignments
  */
 public class FormsCartoTaskConfigBusinessTest extends LuteceTestCase
 {
-	/**
-	* test FormsCartoTaskConfig
-	*/
-	public void testBusiness(  )
-	{
-		//TODO : ADD TEST CODE
-	}
+    private static final int ID_TASK = 9101;
+    private static final int ID_OTHER_TASK = 9102;
+
+    @Inject
+    @Named( FormsCartoTaskService.BEAN_NAME )
+    private ITaskConfigService _taskConfigService;
+
+    @Test
+    public void testConfigAndAssignments( )
+    {
+        create( ID_TASK );
+        create( ID_OTHER_TASK );
+        EditFormsCartoUnitTree assignment = EditFormsCartoUnitTreeHome.create( newAssignment( ID_TASK ) );
+        EditFormsCartoUnitTreeHome.create( newAssignment( ID_OTHER_TASK ) );
+
+        FormsCartoTaskConfig loaded = _taskConfigService.findByPrimaryKey( ID_TASK );
+        assertNotNull( loaded );
+        assertEquals( ID_TASK, loaded.getIdTask( ) );
+        List<EditFormsCartoUnitTree> listAssignments = loaded.getListEditFormsCartoUnitTree( );
+        assertEquals( 1, listAssignments.size( ) );
+        assertEquals( "value", listAssignments.get( 0 ).getFieldValueForms( ) );
+        assertEquals( "3", listAssignments.get( 0 ).getFieldCartoLayer( ) );
+        assertEquals( "unit", listAssignments.get( 0 ).getFieldUnittree( ) );
+
+        assignment.setFieldUnittree( "other_unit" );
+        EditFormsCartoUnitTreeHome.update( assignment );
+        assertEquals( "other_unit", EditFormsCartoUnitTreeHome.findByPrimaryKey( assignment.getId( ) ).get( ).getFieldUnittree( ) );
+
+        _taskConfigService.remove( ID_TASK );
+        assertNull( _taskConfigService.findByPrimaryKey( ID_TASK ) );
+        assertTrue( EditFormsCartoUnitTreeHome.getEditFormsCartoUnitTreesListByIdConfig( ID_TASK ).isEmpty( ) );
+        assertEquals( 1, EditFormsCartoUnitTreeHome.getEditFormsCartoUnitTreesListByIdConfig( ID_OTHER_TASK ).size( ) );
+
+        _taskConfigService.remove( ID_OTHER_TASK );
+    }
+
+    private void create( int nIdTask )
+    {
+        FormsCartoTaskConfig config = new FormsCartoTaskConfig( );
+        config.setIdTask( nIdTask );
+        _taskConfigService.create( config );
+    }
+
+    private EditFormsCartoUnitTree newAssignment( int nIdTask )
+    {
+        EditFormsCartoUnitTree assignment = new EditFormsCartoUnitTree( );
+        assignment.setIdConfig( nIdTask );
+        assignment.setFieldValueForms( "value" );
+        assignment.setFieldCartoLayer( "3" );
+        assignment.setFieldUnittree( "unit" );
+        return assignment;
+    }
 }

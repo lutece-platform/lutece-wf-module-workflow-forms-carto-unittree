@@ -37,12 +37,13 @@ package fr.paris.lutece.plugins.workflow.modules.formscarto.business;
 
 import fr.paris.lutece.portal.service.plugin.Plugin;
 import fr.paris.lutece.portal.service.plugin.PluginService;
-import fr.paris.lutece.portal.service.spring.SpringContextService;
 import fr.paris.lutece.util.ReferenceList;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import jakarta.enterprise.inject.spi.CDI;
 
 /**
  * This class provides instances management methods (create, find, ...) for EditFormsCartoUnitTree objects
@@ -50,8 +51,8 @@ import java.util.Optional;
 public final class EditFormsCartoUnitTreeHome
 {
     // Static variable pointed at the DAO instance
-    private static IEditFormsCartoUnitTreeDAO _dao = SpringContextService.getBean( "tacheformscarto.editFormsCartoUnitTreeDAO" );
-    private static Plugin _plugin = PluginService.getPlugin( "tacheformscarto" );
+    private static IEditFormsCartoUnitTreeDAO _dao = CDI.current( ).select( IEditFormsCartoUnitTreeDAO.class ).get( );
+    private static Plugin _plugin = PluginService.getPlugin( "workflow-formscarto" );
 
     /**
      * Private constructor - this class need not be instantiated

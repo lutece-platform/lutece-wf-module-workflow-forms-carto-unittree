@@ -46,18 +46,21 @@ import java.util.Map;
 
 import java.util.Optional;
 
+import jakarta.enterprise.context.ApplicationScoped;
+
 import org.apache.commons.lang3.StringUtils;
 
 /**
  * This class provides Data Access methods for EditFormsCartoUnitTree objects
  */
-public final class EditFormsCartoUnitTreeDAO extends AbstractFilterDao implements IEditFormsCartoUnitTreeDAO
+@ApplicationScoped
+public class EditFormsCartoUnitTreeDAO extends AbstractFilterDao implements IEditFormsCartoUnitTreeDAO
 {
     // Constants
     private static final String SQL_QUERY_INSERT = "INSERT INTO tacheformscarto_edit_forms_carto_unit_tree ( id_config, field_vakue_forms, field_carto_layer, field_unittree ) VALUES ( ?, ?, ?, ? ) ";
     private static final String SQL_QUERY_DELETE = "DELETE FROM tacheformscarto_edit_forms_carto_unit_tree WHERE id_edit_forms_carto_unit_tree = ? ";
     private static final String SQL_QUERY_DELETE_BY_ID_COONFIG = "DELETE FROM tacheformscarto_edit_forms_carto_unit_tree WHERE id_config = ? ";
-    private static final String SQL_QUERY_UPDATE = "UPDATE tacheformscarto_edit_forms_carto_unit_tree SET id_config = ? field_vakue_forms = ?, field_carto_layer = ?, field_unittree = ? WHERE id_edit_forms_carto_unit_tree = ?";
+    private static final String SQL_QUERY_UPDATE = "UPDATE tacheformscarto_edit_forms_carto_unit_tree SET id_config = ?, field_vakue_forms = ?, field_carto_layer = ?, field_unittree = ? WHERE id_edit_forms_carto_unit_tree = ?";
    
 	private static final String SQL_QUERY_SELECTALL = "SELECT id_edit_forms_carto_unit_tree, id_config, field_vakue_forms, field_carto_layer, field_unittree FROM tacheformscarto_edit_forms_carto_unit_tree";
     private static final String SQL_QUERY_SELECTALL_ID = "SELECT id_edit_forms_carto_unit_tree FROM tacheformscarto_edit_forms_carto_unit_tree";
